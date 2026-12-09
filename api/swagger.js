@@ -219,8 +219,8 @@ const specificaSwagger = {
             schema: { type: 'string', enum: ['Assegnato', 'Completato', 'Scaduto', 'Annullato'] },
           },
           { name: 'categoria', in: 'query', schema: { type: 'string' } },
-          { name: 'corsoId', in: 'query', schema: { type: 'integer' } },
-          { name: 'dipendenteId', in: 'query', schema: { type: 'integer' }, description: 'Solo per referente' },
+          { name: 'corso_id', in: 'query', schema: { type: 'integer' } },
+          { name: 'dipendente_id', in: 'query', schema: { type: 'integer' }, description: 'Solo per referente' },
           {
             name: 'scadenza',
             in: 'query',
@@ -342,10 +342,10 @@ const specificaSwagger = {
         security: [{ bearerAuth: [] }],
         parameters: [
           { name: 'mese', in: 'query', schema: { type: 'string', example: '2026-10' } },
-          { name: 'daMese', in: 'query', schema: { type: 'string', example: '2026-10' } },
-          { name: 'aMese', in: 'query', schema: { type: 'string', example: '2026-12' } },
+          { name: 'da_mese', in: 'query', schema: { type: 'string', example: '2026-10' } },
+          { name: 'a_mese', in: 'query', schema: { type: 'string', example: '2026-12' } },
           { name: 'categoria', in: 'query', schema: { type: 'string', example: 'Sicurezza' } },
-          { name: 'dipendenteId', in: 'query', schema: { type: 'integer' } },
+          { name: 'dipendente_id', in: 'query', schema: { type: 'integer' } },
         ],
         responses: {
           200: { description: 'Dati aggregati per mese e categoria' },

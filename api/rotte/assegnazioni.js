@@ -86,16 +86,13 @@ router.get('/', async (req, res, next) => {
     if (req.utente.ruolo === 'dipendente') {
       parametri.push(req.utente.id);
       condizioni.push(`a.dipendente_id = $${parametri.length}`);
-    } else {
-      const dipendenteParam = req.query.dipendenteId ?? req.query.dipendente_id;
-      if (dipendenteParam !== undefined && String(dipendenteParam).trim() !== '') {
-        const dipendenteId = analizzaIdPositivo(dipendenteParam);
-        if (!dipendenteId) {
-          return res.status(400).json({ errore: 'ID dipendente non valido' });
-        }
-        parametri.push(dipendenteId);
-        condizioni.push(`a.dipendente_id = $${parametri.length}`);
+    } else if (req.query.dipendente_id !== undefined && String(req.query.dipendente_id).trim() !== '') {
+      const dipendenteId = analizzaIdPositivo(req.query.dipendente_id);
+      if (!dipendenteId) {
+        return res.status(400).json({ errore: 'ID dipendente non valido' });
       }
+      parametri.push(dipendenteId);
+      condizioni.push(`a.dipendente_id = $${parametri.length}`);
     }
 
     if (req.query.stato !== undefined && String(req.query.stato).trim() !== '') {
@@ -112,9 +109,8 @@ router.get('/', async (req, res, next) => {
       condizioni.push(`LOWER(c.categoria) = LOWER($${parametri.length})`);
     }
 
-    const corsoParam = req.query.corsoId ?? req.query.corso_id;
-    if (corsoParam !== undefined && String(corsoParam).trim() !== '') {
-      const corsoId = analizzaIdPositivo(corsoParam);
+    if (req.query.corso_id !== undefined && String(req.query.corso_id).trim() !== '') {
+      const corsoId = analizzaIdPositivo(req.query.corso_id);
       if (!corsoId) {
         return res.status(400).json({ errore: 'ID corso non valido' });
       }

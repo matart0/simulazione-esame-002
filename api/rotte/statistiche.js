@@ -32,19 +32,19 @@ router.get('/academy', async (req, res, next) => {
       condizioni.push(`TO_CHAR(a.data_assegnazione, 'YYYY-MM') = $${parametri.length}`);
     }
 
-    if (req.query.daMese !== undefined && String(req.query.daMese).trim() !== '') {
-      const daMese = String(req.query.daMese).trim();
+    if (req.query.da_mese !== undefined && String(req.query.da_mese).trim() !== '') {
+      const daMese = String(req.query.da_mese).trim();
       if (!REGEX_MESE.test(daMese)) {
-        return res.status(400).json({ errore: 'Il filtro daMese deve avere formato YYYY-MM' });
+        return res.status(400).json({ errore: 'Il filtro da_mese deve avere formato YYYY-MM' });
       }
       parametri.push(daMese);
       condizioni.push(`TO_CHAR(a.data_assegnazione, 'YYYY-MM') >= $${parametri.length}`);
     }
 
-    if (req.query.aMese !== undefined && String(req.query.aMese).trim() !== '') {
-      const aMese = String(req.query.aMese).trim();
+    if (req.query.a_mese !== undefined && String(req.query.a_mese).trim() !== '') {
+      const aMese = String(req.query.a_mese).trim();
       if (!REGEX_MESE.test(aMese)) {
-        return res.status(400).json({ errore: 'Il filtro aMese deve avere formato YYYY-MM' });
+        return res.status(400).json({ errore: 'Il filtro a_mese deve avere formato YYYY-MM' });
       }
       parametri.push(aMese);
       condizioni.push(`TO_CHAR(a.data_assegnazione, 'YYYY-MM') <= $${parametri.length}`);
@@ -55,9 +55,8 @@ router.get('/academy', async (req, res, next) => {
       condizioni.push(`LOWER(c.categoria) = LOWER($${parametri.length})`);
     }
 
-    const dipendenteParam = req.query.dipendenteId ?? req.query.dipendente_id;
-    if (dipendenteParam !== undefined && String(dipendenteParam).trim() !== '') {
-      const dipendenteId = Number(dipendenteParam);
+    if (req.query.dipendente_id !== undefined && String(req.query.dipendente_id).trim() !== '') {
+      const dipendenteId = Number(req.query.dipendente_id);
       if (!Number.isInteger(dipendenteId) || dipendenteId <= 0) {
         return res.status(400).json({ errore: 'ID dipendente non valido' });
       }
@@ -70,9 +69,9 @@ router.get('/academy', async (req, res, next) => {
       `SELECT
          TO_CHAR(a.data_assegnazione, 'YYYY-MM') AS mese,
          c.categoria,
-         COUNT(*)::int AS "numeroAssegnazioni",
-         COUNT(*) FILTER (WHERE a.stato = 'Completato')::int AS "numeroCompletamenti",
-         ROUND((COUNT(*) FILTER (WHERE a.stato = 'Completato') * 100.0) / COUNT(*), 2)::float AS "percentualeCompletamento"
+         COUNT(*)::int AS numero_assegnazioni,
+         COUNT(*) FILTER (WHERE a.stato = 'Completato')::int AS numero_completamenti,
+         ROUND((COUNT(*) FILTER (WHERE a.stato = 'Completato') * 100.0) / COUNT(*), 2)::float AS percentuale_completamento
        FROM assegnazioni_corsi a
        JOIN corsi c ON c.id = a.corso_id
        ${clausolaWhere}
