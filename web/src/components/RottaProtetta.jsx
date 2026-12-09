@@ -25,7 +25,7 @@ export default function RottaProtetta({ ruoloRichiesto, children }) {
           Non hai i permessi necessari per accedere a questa sezione.
         </Alert>
         <Button variant="light" onClick={() => navigazione('/dashboard')}>
-          Torna alla Dashboard
+          Torna alla dashboard
         </Button>
       </Stack>
     );

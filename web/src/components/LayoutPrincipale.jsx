@@ -40,7 +40,7 @@ export default function LayoutPrincipale() {
                 c="blue.7"
                 style={{ textDecoration: 'none' }}
               >
-                Academy Aziendale
+                Academy aziendale
               </Text>
 
               <Group gap="xs" wrap="wrap">

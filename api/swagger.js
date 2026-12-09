@@ -1,7 +1,7 @@
 const specificaSwagger = {
   openapi: '3.0.0',
   info: {
-    title: 'API Academy Aziendale',
+    title: 'API Academy aziendale',
     version: '1.0.0',
     description: 'Documentazione e test delle API REST per la gestione dei percorsi formativi interni.',
   },
@@ -125,7 +125,7 @@ const specificaSwagger = {
                 type: 'object',
                 required: ['titolo', 'categoria', 'durata_ore'],
                 properties: {
-                  titolo: { type: 'string', example: 'Docker Base' },
+                  titolo: { type: 'string', example: 'Docker base' },
                   descrizione: { type: 'string', example: 'Introduzione a container e compose.' },
                   categoria: { type: 'string', example: 'Tecnologia' },
                   durata_ore: { type: 'number', example: 4 },
@@ -166,7 +166,7 @@ const specificaSwagger = {
                 type: 'object',
                 required: ['titolo', 'categoria', 'durata_ore'],
                 properties: {
-                  titolo: { type: 'string', example: 'Docker Base Aggiornato' },
+                  titolo: { type: 'string', example: 'Docker base aggiornato' },
                   descrizione: { type: 'string', example: 'Descrizione aggiornata.' },
                   categoria: { type: 'string', example: 'Tecnologia' },
                   durata_ore: { type: 'number', example: 5 },

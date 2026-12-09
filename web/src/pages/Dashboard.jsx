@@ -20,7 +20,7 @@ import BadgeStato from '../components/BadgeStato';
 function CardRiepilogo({ etichetta, valore, dettaglio, colore }) {
   return (
     <Card withBorder p="md" radius="md">
-      <Text size="xs" tt="uppercase" fw={600} c="dimmed">
+      <Text size="xs" fw={600} c="dimmed">
         {etichetta}
       </Text>
       <Title order={2} c={colore} mt={4}>
@@ -98,9 +98,9 @@ export default function Dashboard() {
     return (
       <Stack gap="lg">
         <div>
-          <Title order={2}>Bentornato, {utente.nome}</Title>
+          <Title order={2}>Ciao, {utente.nome}</Title>
           <Text c="dimmed" size="sm">
-            Panoramica generale dell&apos;Academy aziendale.
+            Panoramica generale dell&apos;Academy aziendale
           </Text>
         </div>
 
@@ -189,7 +189,7 @@ export default function Dashboard() {
           </Text>
         </div>
         <Button component={Link} to="/miei-corsi">
-          Vai a I miei corsi
+          Vai ai miei corsi
         </Button>
       </Group>
 

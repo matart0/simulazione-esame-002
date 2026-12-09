@@ -70,6 +70,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 - **Contesto e approccio**: progetto conclusivo di corso Web Dev da completare in 7 ore. Codice lineare e leggibile, zero sovrastrutture o pattern non richiesti (niente repository/DTO superflui, niente cron job).
 - **Lingua del codice**: scrivere tutto in **italiano** (nomi di tabelle, colonne DB, endpoint API, file, componenti React, variabili, funzioni e commenti). Restano in inglese solo le keyword e le API dei linguaggi/framework.
+- **Maiuscole nei testi (interfaccia e dati)**: usare sempre il sentence case italiano (iniziale maiuscola solo sulla prima parola di una frase/espressione e su nomi propri o sigle; evitare Title Case all'inglese e `tt="uppercase"` sui testi UI).
 - **Stack tecnologico**:
   - **Frontend (`web/`)**: React + Vite + React Router + Mantine (JavaScript, no Bootstrap/Tailwind).
   - **Backend (`api/`)**: Node.js + Express + driver `pg`.

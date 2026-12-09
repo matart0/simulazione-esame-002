@@ -112,7 +112,7 @@ export default function Login() {
       <Card withBorder shadow="sm" p="xl" radius="md">
         <Stack gap="md">
           <div>
-            <Title order={2}>Academy Aziendale</Title>
+            <Title order={2}>Academy aziendale</Title>
             <Text size="sm" c="dimmed" mt={4}>
               Accedi per consultare e gestire i percorsi formativi interni.
             </Text>

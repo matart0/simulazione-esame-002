@@ -8,13 +8,13 @@ INSERT INTO utenti (nome, cognome, email, password_hash, ruolo) VALUES
 ('Luca', 'Neri', 'luca.neri@academy.it', '$2a$10$dQ4z19Rs0JRDD2agvoo3quzeezw2oUA9nsvkD.GJ8n3fIM5qcD6qK', 'dipendente');
 
 INSERT INTO corsi (titolo, descrizione, categoria, durata_ore, obbligatorio, attivo) VALUES
-('Sicurezza sul Lavoro', 'Normativa generale, prevenzione rischi e procedure di emergenza in sede.', 'Sicurezza', 4.00, TRUE, TRUE),
-('Privacy e GDPR in Azienda', 'Principi del trattamento dei dati personali e gestione sicura delle informazioni.', 'Compliance', 2.50, TRUE, TRUE),
+('Sicurezza sul lavoro', 'Normativa generale, prevenzione rischi e procedure di emergenza in sede.', 'Sicurezza', 4.00, TRUE, TRUE),
+('Privacy e GDPR in azienda', 'Principi del trattamento dei dati personali e gestione sicura delle informazioni.', 'Compliance', 2.50, TRUE, TRUE),
 ('Sviluppo API REST con Node.js', 'Progettazione e sviluppo di endpoint RESTful con Express e PostgreSQL.', 'Tecnologia', 8.00, FALSE, TRUE),
-('Comunicazione Efficace in Team', 'Tecniche pratiche per migliorare la collaborazione e il feedback quotidiano.', 'Soft Skills', 3.00, FALSE, TRUE),
-('React e Interfacce Moderne', 'Componenti riutilizzabili, routing e gestione dello stato lato client.', 'Tecnologia', 6.50, FALSE, TRUE),
+('Comunicazione efficace in team', 'Tecniche pratiche per migliorare la collaborazione e il feedback quotidiano.', 'Soft skills', 3.00, FALSE, TRUE),
+('React e interfacce moderne', 'Componenti riutilizzabili, routing e gestione dello stato lato client.', 'Tecnologia', 6.50, FALSE, TRUE),
 ('Introduzione a Git', 'Flussi di lavoro con branch, commit e pull request per progetti di gruppo.', 'Tecnologia', 2.00, FALSE, TRUE),
-('Sicurezza Informatica Base (vecchia edizione)', 'Corso superato sostituito dai nuovi moduli annuali sulla sicurezza.', 'Sicurezza', 2.00, FALSE, FALSE);
+('Sicurezza informatica base (vecchia edizione)', 'Corso superato sostituito dai nuovi moduli annuali sulla sicurezza.', 'Sicurezza', 2.00, FALSE, FALSE);
 
 INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento) VALUES
 (1, 2, '2026-10-05', '2026-10-30', 'Completato', '2026-10-22'),

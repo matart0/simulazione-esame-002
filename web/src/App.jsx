@@ -1,20 +1,13 @@
-import { Card, Text, Title } from '@mantine/core';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import LayoutPrincipale from './components/LayoutPrincipale';
 import RottaProtetta from './components/RottaProtetta';
+import CatalogoCorsi from './pages/CatalogoCorsi';
 import Dashboard from './pages/Dashboard';
+import DettaglioCorso from './pages/DettaglioCorso';
+import GestioneAssegnazioni from './pages/GestioneAssegnazioni';
 import Login from './pages/Login';
-
-function SegnapostoSezione({ titolo, fase }) {
-  return (
-    <Card withBorder p="lg" radius="md">
-      <Title order={3}>{titolo}</Title>
-      <Text c="dimmed" size="sm" mt="xs">
-        Sezione prevista nella {fase}.
-      </Text>
-    </Card>
-  );
-}
+import MieiCorsi from './pages/MieiCorsi';
+import Statistiche from './pages/Statistiche';
 
 export default function App() {
   return (
@@ -34,7 +27,7 @@ export default function App() {
           path="/miei-corsi"
           element={
             <RottaProtetta ruoloRichiesto="dipendente">
-              <SegnapostoSezione titolo="I miei corsi" fase="Fase 4" />
+              <MieiCorsi />
             </RottaProtetta>
           }
         />
@@ -42,7 +35,7 @@ export default function App() {
           path="/miei-corsi/:id"
           element={
             <RottaProtetta ruoloRichiesto="dipendente">
-              <SegnapostoSezione titolo="Dettaglio corso assegnato" fase="Fase 4" />
+              <DettaglioCorso />
             </RottaProtetta>
           }
         />
@@ -51,7 +44,7 @@ export default function App() {
           path="/corsi"
           element={
             <RottaProtetta ruoloRichiesto="referente">
-              <SegnapostoSezione titolo="Catalogo corsi" fase="Fase 5" />
+              <CatalogoCorsi />
             </RottaProtetta>
           }
         />
@@ -59,7 +52,7 @@ export default function App() {
           path="/assegnazioni"
           element={
             <RottaProtetta ruoloRichiesto="referente">
-              <SegnapostoSezione titolo="Gestione assegnazioni" fase="Fase 5" />
+              <GestioneAssegnazioni />
             </RottaProtetta>
           }
         />
@@ -67,7 +60,7 @@ export default function App() {
           path="/statistiche"
           element={
             <RottaProtetta ruoloRichiesto="referente">
-              <SegnapostoSezione titolo="Riepilogo e statistiche" fase="Fase 5" />
+              <Statistiche />
             </RottaProtetta>
           }
         />
