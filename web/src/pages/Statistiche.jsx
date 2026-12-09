@@ -106,7 +106,7 @@ export default function Statistiche() {
   const totaleAssegnati = righe.reduce((acc, r) => acc + r.numero_assegnazioni, 0);
   const totaleCompletati = righe.reduce((acc, r) => acc + r.numero_completamenti, 0);
   const percentualeComplessiva =
-    totaleAssegnati > 0 ? ((totaleCompletati / totaleAssegnati) * 100).toFixed(1) : '0.0';
+    totaleAssegnati > 0 ? Math.round((totaleCompletati / totaleAssegnati) * 100) : 0;
 
   const opzioniDipendenti = dipendenti.map((d) => ({
     value: String(d.id),
@@ -118,7 +118,7 @@ export default function Statistiche() {
       <div>
         <Title order={2}>Riepilogo e statistiche</Title>
         <Text c="dimmed" size="sm">
-          Andamento della formazione interna aggregato per mese e categoria.
+          Andamento della formazione interna aggregato per mese e categoria
         </Text>
       </div>
 
@@ -235,7 +235,7 @@ export default function Statistiche() {
                           color={riga.percentuale_completamento >= 50 ? 'green' : 'blue'}
                         />
                         <Text size="sm" fw={500} w={55} ta="right">
-                          {riga.percentuale_completamento}%
+                          {Math.round(riga.percentuale_completamento)}%
                         </Text>
                       </Group>
                     </Table.Td>

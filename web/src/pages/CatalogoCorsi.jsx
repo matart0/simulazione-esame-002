@@ -211,7 +211,7 @@ export default function CatalogoCorsi() {
         <div>
           <Title order={2}>Catalogo corsi</Title>
           <Text c="dimmed" size="sm">
-            Gestisci i corsi interni disponibili per le assegnazioni formative.
+            Gestisci i corsi interni disponibili per le assegnazioni formative
           </Text>
         </div>
         <Button onClick={apriNuovoCorso}>Nuovo corso</Button>

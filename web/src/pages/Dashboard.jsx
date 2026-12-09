@@ -93,7 +93,7 @@ export default function Dashboard() {
     const corsiAttivi = corsi.filter((c) => c.attivo).length;
     const completate = assegnazioni.filter((a) => a.stato === 'Completato').length;
     const percentuale =
-      assegnazioni.length > 0 ? ((completate / assegnazioni.length) * 100).toFixed(1) : '0.0';
+      assegnazioni.length > 0 ? Math.round((completate / assegnazioni.length) * 100) : 0;
 
     return (
       <Stack gap="lg">
@@ -137,7 +137,7 @@ export default function Dashboard() {
               <Stack gap="xs">
                 <Text fw={600}>Catalogo corsi</Text>
                 <Text size="sm" c="dimmed">
-                  Crea, modifica, disattiva o elimina i corsi interni.
+                  Crea, modifica, disattiva o elimina i corsi interni
                 </Text>
                 <Button component={Link} to="/corsi" variant="light" mt="xs">
                   Apri catalogo
@@ -149,7 +149,7 @@ export default function Dashboard() {
               <Stack gap="xs">
                 <Text fw={600}>Gestione assegnazioni</Text>
                 <Text size="sm" c="dimmed">
-                  Assegna corsi ai dipendenti, modifica scadenze o annulla.
+                  Assegna corsi ai dipendenti, modifica scadenze o annulla
                 </Text>
                 <Button component={Link} to="/assegnazioni" variant="light" mt="xs">
                   Gestisci assegnazioni
@@ -161,7 +161,7 @@ export default function Dashboard() {
               <Stack gap="xs">
                 <Text fw={600}>Riepilogo e statistiche</Text>
                 <Text size="sm" c="dimmed">
-                  Consulta assegnazioni e completamenti per mese e categoria.
+                  Consulta assegnazioni e completamenti per mese e categoria
                 </Text>
                 <Button component={Link} to="/statistiche" variant="light" mt="xs">
                   Vedi statistiche
@@ -185,7 +185,7 @@ export default function Dashboard() {
         <div>
           <Title order={2}>Ciao, {utente.nome}</Title>
           <Text c="dimmed" size="sm">
-            Riepilogo dei tuoi percorsi formativi assegnati.
+            Riepilogo dei tuoi percorsi formativi assegnati
           </Text>
         </div>
         <Button component={Link} to="/miei-corsi">

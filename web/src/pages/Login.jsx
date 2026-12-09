@@ -114,7 +114,7 @@ export default function Login() {
           <div>
             <Title order={2}>Academy aziendale</Title>
             <Text size="sm" c="dimmed" mt={4}>
-              Accedi per consultare e gestire i percorsi formativi interni.
+              Accedi per consultare e gestire i percorsi formativi interni
             </Text>
           </div>
 

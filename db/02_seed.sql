@@ -2,10 +2,10 @@
 -- Password comune per tutti gli utenti di test: Password123!
 
 INSERT INTO utenti (nome, cognome, email, password_hash, ruolo) VALUES
-('Giulia', 'Bianchi', 'referente@academy.it', '$2a$10$dQ4z19Rs0JRDD2agvoo3quzeezw2oUA9nsvkD.GJ8n3fIM5qcD6qK', 'referente'),
-('Mario', 'Rossi', 'mario.rossi@academy.it', '$2a$10$dQ4z19Rs0JRDD2agvoo3quzeezw2oUA9nsvkD.GJ8n3fIM5qcD6qK', 'dipendente'),
-('Laura', 'Verdi', 'laura.verdi@academy.it', '$2a$10$dQ4z19Rs0JRDD2agvoo3quzeezw2oUA9nsvkD.GJ8n3fIM5qcD6qK', 'dipendente'),
-('Luca', 'Neri', 'luca.neri@academy.it', '$2a$10$dQ4z19Rs0JRDD2agvoo3quzeezw2oUA9nsvkD.GJ8n3fIM5qcD6qK', 'dipendente');
+('Giulia', 'Bianchi', 'referente@academy.it', '$2a$10$IY58vUYdcCrUyJC/fXy0pu75e2VACBUb/tNrpt8LgFesR95pSA6K.', 'referente'),
+('Mario', 'Rossi', 'mario.rossi@academy.it', '$2a$10$kFAbIBYfQdKkYgkeDkFsauH/5RYlcqf1zcTXY5F2QtBOmLc0Wgf5K', 'dipendente'),
+('Laura', 'Verdi', 'laura.verdi@academy.it', '$2a$10$ORDSTTT5IPTRVdAua3iGnOK0USQVSRDzLJKyJfquex4Dj4lbCVuui', 'dipendente'),
+('Luca', 'Neri', 'luca.neri@academy.it', '$2a$10$4GVU9P/Uf86LCShP0r82xePOl0J3ePeuU/dkpmsosFuG.m5k0R.Hm', 'dipendente');
 
 INSERT INTO corsi (titolo, descrizione, categoria, durata_ore, obbligatorio, attivo) VALUES
 ('Sicurezza sul lavoro', 'Normativa generale, prevenzione rischi e procedure di emergenza in sede.', 'Sicurezza', 4.00, TRUE, TRUE),

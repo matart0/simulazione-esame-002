@@ -133,7 +133,7 @@ export default function MieiCorsi() {
         <div>
           <Title order={2}>I miei corsi</Title>
           <Text c="dimmed" size="sm">
-            Consulta i percorsi formativi assegnati, controlla le scadenze e registra i completamenti.
+            Consulta i percorsi formativi assegnati, controlla le scadenze e registra i completamenti
           </Text>
         </div>
 

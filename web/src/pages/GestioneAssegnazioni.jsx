@@ -289,7 +289,7 @@ export default function GestioneAssegnazioni() {
         <div>
           <Title order={2}>Gestione assegnazioni</Title>
           <Text c="dimmed" size="sm">
-            Assegna corsi ai dipendenti e monitora scadenze, modifiche e annullamenti.
+            Assegna corsi ai dipendenti e monitora scadenze, modifiche e annullamenti
           </Text>
         </div>
         <Button onClick={apriNuovaAssegnazione}>Nuova assegnazione</Button>
