@@ -24,4 +24,24 @@ const pool = new Pool({
   password: leggiPasswordDb(),
 });
 
-module.exports = { pool };
+// Esegue una callback all'interno di una transazione PostgreSQL sulla stessa connessione
+async function eseguiInTransazione(azione) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const risultato = await azione(client);
+    await client.query('COMMIT');
+    return risultato;
+  } catch (err) {
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // Ignora eventuali errori secondari durante il rollback
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { pool, eseguiInTransazione };

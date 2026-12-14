@@ -15,12 +15,14 @@ function analizzaIdPositivo(valore) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-function validaDatiCorso(corpo, valoriPredefiniti = {}) {
+function validaDatiCorso(corpo, { aggiornaEsistente = false } = {}) {
   const titolo = typeof corpo.titolo === 'string' ? corpo.titolo.trim() : '';
   const descrizione =
     typeof corpo.descrizione === 'string'
       ? corpo.descrizione.trim()
-      : (valoriPredefiniti.descrizione ?? '');
+      : aggiornaEsistente
+        ? null
+        : '';
   const categoria = typeof corpo.categoria === 'string' ? corpo.categoria.trim() : '';
   const durataOre = Number(corpo.durata_ore);
 
@@ -34,7 +36,7 @@ function validaDatiCorso(corpo, valoriPredefiniti = {}) {
     return { errore: 'La durata prevista deve essere un numero maggiore di zero' };
   }
 
-  let obbligatorio = valoriPredefiniti.obbligatorio ?? false;
+  let obbligatorio = aggiornaEsistente ? null : false;
   if (corpo.obbligatorio !== undefined) {
     if (typeof corpo.obbligatorio !== 'boolean') {
       return { errore: 'Il campo obbligatorio deve essere booleano' };
@@ -42,7 +44,7 @@ function validaDatiCorso(corpo, valoriPredefiniti = {}) {
     obbligatorio = corpo.obbligatorio;
   }
 
-  let attivo = valoriPredefiniti.attivo ?? true;
+  let attivo = aggiornaEsistente ? null : true;
   if (corpo.attivo !== undefined) {
     if (typeof corpo.attivo !== 'boolean') {
       return { errore: 'Il campo attivo deve essere booleano' };
@@ -175,15 +177,7 @@ router.put('/:id', async (req, res, next) => {
       return res.status(400).json({ errore: 'ID corso non valido' });
     }
 
-    const esistente = await pool.query(
-      'SELECT id, descrizione, obbligatorio, attivo FROM corsi WHERE id = $1',
-      [id]
-    );
-    if (esistente.rows.length === 0) {
-      return res.status(404).json({ errore: 'Corso non trovato' });
-    }
-
-    const validazione = validaDatiCorso(req.body, esistente.rows[0]);
+    const validazione = validaDatiCorso(req.body, { aggiornaEsistente: true });
     if (validazione.errore) {
       return res.status(400).json({ errore: validazione.errore });
     }
@@ -192,15 +186,19 @@ router.put('/:id', async (req, res, next) => {
     const risultato = await pool.query(
       `UPDATE corsi
        SET titolo = $1,
-           descrizione = $2,
+           descrizione = COALESCE($2, descrizione),
            categoria = $3,
            durata_ore = $4,
-           obbligatorio = $5,
-           attivo = $6
+           obbligatorio = COALESCE($5, obbligatorio),
+           attivo = COALESCE($6, attivo)
        WHERE id = $7
        RETURNING id, titolo, descrizione, categoria, durata_ore::float AS durata_ore, obbligatorio, attivo`,
       [titolo, descrizione, categoria, durata_ore, obbligatorio, attivo, id]
     );
+
+    if (risultato.rows.length === 0) {
+      return res.status(404).json({ errore: 'Corso non trovato' });
+    }
 
     return res.status(200).json(risultato.rows[0]);
   } catch (err) {
@@ -245,22 +243,14 @@ router.delete('/:id', async (req, res, next) => {
       return res.status(400).json({ errore: 'ID corso non valido' });
     }
 
-    const esistente = await pool.query('SELECT id FROM corsi WHERE id = $1', [id]);
-    if (esistente.rows.length === 0) {
+    const risultato = await pool.query(
+      'DELETE FROM corsi WHERE id = $1 RETURNING id',
+      [id]
+    );
+    if (risultato.rows.length === 0) {
       return res.status(404).json({ errore: 'Corso non trovato' });
     }
 
-    const assegnazioni = await pool.query(
-      'SELECT 1 FROM assegnazioni_corsi WHERE corso_id = $1 LIMIT 1',
-      [id]
-    );
-    if (assegnazioni.rows.length > 0) {
-      return res.status(409).json({
-        errore: 'Impossibile eliminare il corso perché ha assegnazioni collegate',
-      });
-    }
-
-    await pool.query('DELETE FROM corsi WHERE id = $1', [id]);
     return res.status(200).json({ messaggio: 'Corso eliminato con successo' });
   } catch (err) {
     if (err.code === '23503') {

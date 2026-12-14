@@ -1,5 +1,5 @@
 const express = require('express');
-const { pool } = require('../db');
+const { pool, eseguiInTransazione } = require('../db');
 const {
   richiediAutenticazione,
   richiediReferente,
@@ -70,8 +70,9 @@ const SELECT_ASSEGNAZIONE = `
   JOIN utenti u ON u.id = a.dipendente_id
 `;
 
-async function caricaAssegnazioneCompleta(id) {
-  const risultato = await pool.query(`${SELECT_ASSEGNAZIONE} WHERE a.id = $1`, [id]);
+async function caricaAssegnazioneCompleta(id, db = pool, { blocca = false } = {}) {
+  const clausolaLock = blocca ? ' FOR UPDATE OF a' : '';
+  const risultato = await db.query(`${SELECT_ASSEGNAZIONE} WHERE a.id = $1${clausolaLock}`, [id]);
   return risultato.rows[0] || null;
 }
 
@@ -232,6 +233,9 @@ router.post('/', richiediReferente, async (req, res, next) => {
 
     await aggiornaAssegnazioniScadute();
     const completa = await caricaAssegnazioneCompleta(inserita.rows[0].id);
+    if (!completa) {
+      return res.status(404).json({ errore: 'Assegnazione non trovata' });
+    }
     return res.status(201).json(completa);
   } catch (err) {
     if (err.code === '23514') {
@@ -249,111 +253,132 @@ router.put('/:id', richiediReferente, async (req, res, next) => {
       return res.status(400).json({ errore: 'ID assegnazione non valido' });
     }
 
-    const esistente = await caricaAssegnazioneCompleta(id);
-    if (!esistente) {
-      return res.status(404).json({ errore: 'Assegnazione non trovata' });
-    }
-
-    const corsoId =
-      req.body.corso_id !== undefined
-        ? analizzaIdPositivo(req.body.corso_id)
-        : esistente.corso_id;
-    const dipendenteId =
-      req.body.dipendente_id !== undefined
-        ? analizzaIdPositivo(req.body.dipendente_id)
-        : esistente.dipendente_id;
-    const dataAssegnazione =
-      req.body.data_assegnazione !== undefined
-        ? String(req.body.data_assegnazione).trim()
-        : esistente.data_assegnazione;
-    const dataScadenza =
-      req.body.data_scadenza !== undefined
-        ? String(req.body.data_scadenza).trim()
-        : esistente.data_scadenza;
-    const stato =
-      req.body.stato !== undefined ? String(req.body.stato).trim() : esistente.stato;
-
-    let dataCompletamento = esistente.data_completamento;
-    if (req.body.data_completamento !== undefined) {
-      dataCompletamento =
-        req.body.data_completamento === null || req.body.data_completamento === ''
-          ? null
-          : String(req.body.data_completamento).trim();
-    }
-
-    if (!corsoId) {
-      return res.status(400).json({ errore: 'ID corso non valido' });
-    }
-    if (!dipendenteId) {
-      return res.status(400).json({ errore: 'ID dipendente non valido' });
-    }
-    if (!dataValida(dataAssegnazione)) {
-      return res.status(400).json({ errore: 'Data di assegnazione non valida (formato YYYY-MM-DD)' });
-    }
-    if (!dataValida(dataScadenza)) {
-      return res.status(400).json({ errore: 'Data di scadenza non valida (formato YYYY-MM-DD)' });
-    }
-    if (dataScadenza < dataAssegnazione) {
-      return res.status(400).json({
-        errore: 'La data di scadenza non può essere precedente alla data di assegnazione',
-      });
-    }
-    if (!STATI_VALIDI.includes(stato)) {
-      return res.status(400).json({ errore: 'Stato assegnazione non valido' });
-    }
-
-    if (corsoId !== esistente.corso_id) {
-      const corsoRisultato = await pool.query('SELECT id, attivo FROM corsi WHERE id = $1', [corsoId]);
-      if (corsoRisultato.rows.length === 0) {
-        return res.status(404).json({ errore: 'Corso selezionato non trovato' });
+    const esito = await eseguiInTransazione(async (client) => {
+      const esistente = await caricaAssegnazioneCompleta(id, client, { blocca: true });
+      if (!esistente) {
+        return { status: 404, body: { errore: 'Assegnazione non trovata' } };
       }
-      if (!corsoRisultato.rows[0].attivo) {
-        return res.status(400).json({ errore: 'Impossibile assegnare un corso non attivo' });
-      }
-    }
 
-    if (dipendenteId !== esistente.dipendente_id) {
-      const utenteRisultato = await pool.query(
-        'SELECT id, ruolo FROM utenti WHERE id = $1',
-        [dipendenteId]
+      const corsoId =
+        req.body.corso_id !== undefined
+          ? analizzaIdPositivo(req.body.corso_id)
+          : esistente.corso_id;
+      const dipendenteId =
+        req.body.dipendente_id !== undefined
+          ? analizzaIdPositivo(req.body.dipendente_id)
+          : esistente.dipendente_id;
+      const dataAssegnazione =
+        req.body.data_assegnazione !== undefined
+          ? String(req.body.data_assegnazione).trim()
+          : esistente.data_assegnazione;
+      const dataScadenza =
+        req.body.data_scadenza !== undefined
+          ? String(req.body.data_scadenza).trim()
+          : esistente.data_scadenza;
+      const stato =
+        req.body.stato !== undefined ? String(req.body.stato).trim() : esistente.stato;
+
+      let dataCompletamento = esistente.data_completamento;
+      if (req.body.data_completamento !== undefined) {
+        dataCompletamento =
+          req.body.data_completamento === null || req.body.data_completamento === ''
+            ? null
+            : String(req.body.data_completamento).trim();
+      }
+
+      if (!corsoId) {
+        return { status: 400, body: { errore: 'ID corso non valido' } };
+      }
+      if (!dipendenteId) {
+        return { status: 400, body: { errore: 'ID dipendente non valido' } };
+      }
+      if (!dataValida(dataAssegnazione)) {
+        return {
+          status: 400,
+          body: { errore: 'Data di assegnazione non valida (formato YYYY-MM-DD)' },
+        };
+      }
+      if (!dataValida(dataScadenza)) {
+        return {
+          status: 400,
+          body: { errore: 'Data di scadenza non valida (formato YYYY-MM-DD)' },
+        };
+      }
+      if (dataScadenza < dataAssegnazione) {
+        return {
+          status: 400,
+          body: {
+            errore: 'La data di scadenza non può essere precedente alla data di assegnazione',
+          },
+        };
+      }
+      if (!STATI_VALIDI.includes(stato)) {
+        return { status: 400, body: { errore: 'Stato assegnazione non valido' } };
+      }
+
+      if (corsoId !== esistente.corso_id) {
+        const corsoRisultato = await client.query('SELECT id, attivo FROM corsi WHERE id = $1', [
+          corsoId,
+        ]);
+        if (corsoRisultato.rows.length === 0) {
+          return { status: 404, body: { errore: 'Corso selezionato non trovato' } };
+        }
+        if (!corsoRisultato.rows[0].attivo) {
+          return { status: 400, body: { errore: 'Impossibile assegnare un corso non attivo' } };
+        }
+      }
+
+      if (dipendenteId !== esistente.dipendente_id) {
+        const utenteRisultato = await client.query('SELECT id, ruolo FROM utenti WHERE id = $1', [
+          dipendenteId,
+        ]);
+        if (utenteRisultato.rows.length === 0 || utenteRisultato.rows[0].ruolo !== 'dipendente') {
+          return { status: 400, body: { errore: 'Dipendente non trovato o ruolo non valido' } };
+        }
+      }
+
+      if (stato === 'Completato') {
+        if (!dataCompletamento) {
+          dataCompletamento = dataOggiLocale();
+        }
+        if (!dataValida(dataCompletamento)) {
+          return {
+            status: 400,
+            body: { errore: 'Data di completamento non valida (formato YYYY-MM-DD)' },
+          };
+        }
+        if (dataCompletamento < dataAssegnazione) {
+          return {
+            status: 400,
+            body: {
+              errore: 'La data di completamento non può essere precedente alla data di assegnazione',
+            },
+          };
+        }
+      } else {
+        dataCompletamento = null;
+      }
+
+      await client.query(
+        `UPDATE assegnazioni_corsi
+         SET corso_id = $1,
+             dipendente_id = $2,
+             data_assegnazione = $3,
+             data_scadenza = $4,
+             stato = $5,
+             data_completamento = $6
+         WHERE id = $7`,
+        [corsoId, dipendenteId, dataAssegnazione, dataScadenza, stato, dataCompletamento, id]
       );
-      if (utenteRisultato.rows.length === 0 || utenteRisultato.rows[0].ruolo !== 'dipendente') {
-        return res.status(400).json({ errore: 'Dipendente non trovato o ruolo non valido' });
-      }
-    }
 
-    if (stato === 'Completato') {
-      if (!dataCompletamento) {
-        dataCompletamento = dataOggiLocale();
+      const aggiornata = await caricaAssegnazioneCompleta(id, client);
+      if (!aggiornata) {
+        return { status: 404, body: { errore: 'Assegnazione non trovata' } };
       }
-      if (!dataValida(dataCompletamento)) {
-        return res.status(400).json({
-          errore: 'Data di completamento non valida (formato YYYY-MM-DD)',
-        });
-      }
-      if (dataCompletamento < dataAssegnazione) {
-        return res.status(400).json({
-          errore: 'La data di completamento non può essere precedente alla data di assegnazione',
-        });
-      }
-    } else {
-      dataCompletamento = null;
-    }
+      return { status: 200, body: aggiornata };
+    });
 
-    await pool.query(
-      `UPDATE assegnazioni_corsi
-       SET corso_id = $1,
-           dipendente_id = $2,
-           data_assegnazione = $3,
-           data_scadenza = $4,
-           stato = $5,
-           data_completamento = $6
-       WHERE id = $7`,
-      [corsoId, dipendenteId, dataAssegnazione, dataScadenza, stato, dataCompletamento, id]
-    );
-
-    const aggiornata = await caricaAssegnazioneCompleta(id);
-    return res.status(200).json(aggiornata);
+    return res.status(esito.status).json(esito.body);
   } catch (err) {
     if (err.code === '23514') {
       return res.status(400).json({ errore: 'Dati di assegnazione non validi' });
@@ -370,25 +395,33 @@ router.put('/:id/annulla', richiediReferente, async (req, res, next) => {
       return res.status(400).json({ errore: 'ID assegnazione non valido' });
     }
 
-    const esistente = await caricaAssegnazioneCompleta(id);
-    if (!esistente) {
-      return res.status(404).json({ errore: 'Assegnazione non trovata' });
-    }
-    if (esistente.stato === 'Completato') {
-      return res.status(400).json({
-        errore: 'Non è possibile annullare una assegnazione già completata',
-      });
-    }
+    const esito = await eseguiInTransazione(async (client) => {
+      const esistente = await caricaAssegnazioneCompleta(id, client, { blocca: true });
+      if (!esistente) {
+        return { status: 404, body: { errore: 'Assegnazione non trovata' } };
+      }
+      if (esistente.stato === 'Completato') {
+        return {
+          status: 400,
+          body: { errore: 'Non è possibile annullare una assegnazione già completata' },
+        };
+      }
 
-    await pool.query(
-      `UPDATE assegnazioni_corsi
-       SET stato = 'Annullato', data_completamento = NULL
-       WHERE id = $1`,
-      [id]
-    );
+      await client.query(
+        `UPDATE assegnazioni_corsi
+         SET stato = 'Annullato', data_completamento = NULL
+         WHERE id = $1`,
+        [id]
+      );
 
-    const aggiornata = await caricaAssegnazioneCompleta(id);
-    return res.status(200).json(aggiornata);
+      const aggiornata = await caricaAssegnazioneCompleta(id, client);
+      if (!aggiornata) {
+        return { status: 404, body: { errore: 'Assegnazione non trovata' } };
+      }
+      return { status: 200, body: aggiornata };
+    });
+
+    return res.status(esito.status).json(esito.body);
   } catch (err) {
     return next(err);
   }
@@ -404,44 +437,57 @@ router.put('/:id/completa', async (req, res, next) => {
       return res.status(400).json({ errore: 'ID assegnazione non valido' });
     }
 
-    const esistente = await caricaAssegnazioneCompleta(id);
-    if (!esistente) {
-      return res.status(404).json({ errore: 'Assegnazione non trovata' });
-    }
+    const esito = await eseguiInTransazione(async (client) => {
+      const esistente = await caricaAssegnazioneCompleta(id, client, { blocca: true });
+      if (!esistente) {
+        return { status: 404, body: { errore: 'Assegnazione non trovata' } };
+      }
 
-    if (req.utente.ruolo !== 'dipendente' || esistente.dipendente_id !== req.utente.id) {
-      return res.status(403).json({
-        errore: 'Puoi segnare come completati solo i corsi assegnati a te',
-      });
-    }
+      if (req.utente.ruolo !== 'dipendente' || esistente.dipendente_id !== req.utente.id) {
+        return {
+          status: 403,
+          body: { errore: 'Puoi segnare come completati solo i corsi assegnati a te' },
+        };
+      }
 
-    if (esistente.stato === 'Annullato') {
-      return res.status(400).json({
-        errore: 'Non è possibile completare una assegnazione annullata',
-      });
-    }
-    if (esistente.stato === 'Completato') {
-      return res.status(400).json({
-        errore: 'Questa assegnazione risulta già completata',
-      });
-    }
+      if (esistente.stato === 'Annullato') {
+        return {
+          status: 400,
+          body: { errore: 'Non è possibile completare una assegnazione annullata' },
+        };
+      }
+      if (esistente.stato === 'Completato') {
+        return {
+          status: 400,
+          body: { errore: 'Questa assegnazione risulta già completata' },
+        };
+      }
 
-    const oggi = dataOggiLocale();
-    if (oggi < esistente.data_assegnazione) {
-      return res.status(400).json({
-        errore: 'La data di completamento non può essere precedente alla data di assegnazione',
-      });
-    }
+      const oggi = dataOggiLocale();
+      if (oggi < esistente.data_assegnazione) {
+        return {
+          status: 400,
+          body: {
+            errore: 'La data di completamento non può essere precedente alla data di assegnazione',
+          },
+        };
+      }
 
-    await pool.query(
-      `UPDATE assegnazioni_corsi
-       SET stato = 'Completato', data_completamento = CURRENT_DATE
-       WHERE id = $1`,
-      [id]
-    );
+      await client.query(
+        `UPDATE assegnazioni_corsi
+         SET stato = 'Completato', data_completamento = CURRENT_DATE
+         WHERE id = $1`,
+        [id]
+      );
 
-    const aggiornata = await caricaAssegnazioneCompleta(id);
-    return res.status(200).json(aggiornata);
+      const aggiornata = await caricaAssegnazioneCompleta(id, client);
+      if (!aggiornata) {
+        return { status: 404, body: { errore: 'Assegnazione non trovata' } };
+      }
+      return { status: 200, body: aggiornata };
+    });
+
+    return res.status(esito.status).json(esito.body);
   } catch (err) {
     if (err.code === '23514') {
       return res.status(400).json({
