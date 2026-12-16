@@ -7,8 +7,8 @@ const specificaSwagger = {
   },
   servers: [
     {
-      url: 'http://localhost:3000',
-      description: 'Server locale di sviluppo',
+      url: '/',
+      description: 'Server corrente',
     },
   ],
   components: {

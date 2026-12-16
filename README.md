@@ -14,11 +14,12 @@ Applicazione web full stack per la gestione dei percorsi formativi aziendali, co
 - `web/` — applicazione web frontend in React e Mantine
 - `db/` — script SQL di schema (`01_schema.sql`) e dati iniziali (`02_seed.sql`)
 - `docs/` — traccia della prova e linee guida di sviluppo
-- `secrets/` — password locali per Docker secrets (ignorata da Git)
+- `secrets/` — password locali per Docker secrets in sviluppo (ignorata da Git)
+- `render.yaml` — Blueprint opzionale per il deploy su Render (servizio unico + PostgreSQL)
 
 ## Configurazione iniziale (file non tracciati da Git)
 
-Prima del primo avvio su una nuova macchina, crea i file seguenti nella root del progetto:
+Prima del primo avvio in locale su una nuova macchina, crea i file seguenti nella root del progetto:
 
 1. `secrets/db_password.txt` (senza spazi o righe vuote extra):
    ```text
@@ -28,11 +29,13 @@ Prima del primo avvio su una nuova macchina, crea i file seguenti nella root del
    ```text
    academy_pgadmin_pass
    ```
-3. `api/.env`:
+3. `api/.env` (copiando `api/.env.example`, es. `cp api/.env.example api/.env` o `Copy-Item api\.env.example api\.env`) e impostando una `JWT_SECRET` di almeno 32 caratteri (sempre obbligatoria):
    ```env
    PORT=3000
    JWT_SECRET=chiave_segreta_academy_locale_2026
    ```
+
+> In deploy (es. su Render tramite `render.yaml`), non si usano Docker Secrets né `api/.env`: le credenziali passano dalle variabili d'ambiente (`DATABASE_URL` e `JWT_SECRET`), Express serve anche il frontend compilato in `web/dist` e il database vuoto viene inizializzato automaticamente all'avvio.
 
 ## Avvio dell'applicazione
 

@@ -1,6 +1,17 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'chiave_segreta_academy_dev';
+function ottieniJwtSecret() {
+  const segreto = (process.env.JWT_SECRET || '').trim();
+  if (!segreto) {
+    throw new Error("Variabile d'ambiente JWT_SECRET obbligatoria non configurata");
+  }
+  if (segreto.length < 32) {
+    throw new Error('JWT_SECRET deve contenere almeno 32 caratteri');
+  }
+  return segreto;
+}
+
+const JWT_SECRET = ottieniJwtSecret();
 
 // Verifica il token JWT nell'header Authorization e popola req.utente
 function richiediAutenticazione(req, res, next) {

@@ -1,0 +1,23 @@
+databases:
+  - name: academy-db
+    plan: free
+    databaseName: academy
+    user: academy_user
+
+services:
+  - type: web
+    name: academy-app
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix api ci --omit=dev && npm --prefix web ci --include=dev && npm --prefix web run build
+    startCommand: npm --prefix api start
+    healthCheckPath: /api/salute
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: academy-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true

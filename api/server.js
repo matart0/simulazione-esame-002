@@ -1,9 +1,11 @@
+const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
 const specificaSwagger = require('./swagger');
+const { inizializzaDatabase } = require('./inizializzaDb');
 const rotteUtenti = require('./rotte/utenti');
 const rotteCorsi = require('./rotte/corsi');
 const rotteAssegnazioni = require('./rotte/assegnazioni');
@@ -25,10 +27,24 @@ app.use('/api/corsi', rotteCorsi);
 app.use('/api/assegnazioni-corsi', rotteAssegnazioni);
 app.use('/api/statistiche', rotteStatistiche);
 
-// Gestione centralizzata delle rotte non trovate
-app.use((req, res) => {
+// Gestione centralizzata delle rotte API non trovate
+app.use('/api', (req, res) => {
   res.status(404).json({ errore: 'Risorsa non trovata' });
 });
+
+const cartellaFrontend = path.join(__dirname, '..', 'web', 'dist');
+const indiceFrontend = path.join(cartellaFrontend, 'index.html');
+
+if (fs.existsSync(indiceFrontend)) {
+  app.use(express.static(cartellaFrontend));
+  app.get('*', (req, res) => {
+    res.sendFile(indiceFrontend);
+  });
+} else {
+  app.use((req, res) => {
+    res.status(404).json({ errore: 'Risorsa non trovata' });
+  });
+}
 
 // Gestione centralizzata degli errori
 app.use((err, req, res, next) => {
@@ -38,6 +54,16 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORTA, () => {
-  console.log(`Server API Academy in ascolto sulla porta ${PORTA}`);
-});
+async function avviaServer() {
+  try {
+    await inizializzaDatabase();
+    app.listen(PORTA, () => {
+      console.log(`Server API Academy in ascolto sulla porta ${PORTA}`);
+    });
+  } catch (err) {
+    console.error('Impossibile avviare il server:', err);
+    process.exit(1);
+  }
+}
+
+avviaServer();
